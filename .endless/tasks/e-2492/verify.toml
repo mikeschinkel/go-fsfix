@@ -1,22 +1,15 @@
 # Verification suite for E-2492 — exclude Endless commits from release notes.
 # DO NOT EDIT unless you ARE E-2492. See .endless/tasks/CLAUDE.md.
 #
-# Every check sees go-fsfix as CI and a consumer do: without a go.work. The sh
-# checks say GOWORK=off; a gotest check cannot set it, so the first check
-# proves no go.work reaches the test module, which is the same thing.
+# Every check sees go-fsfix as CI and a consumer do: without a go.work. A
+# worktree carries a gitignored go.work, which a gotest check cannot turn off,
+# so the tests run as an sh check with GOWORK=off.
 schema = 1
 task   = "E-2492"
 
 [[check]]
-name   = "no go.work reaches the root or test module, so the gotest check runs as GOWORK=off"
-sh     = "for d in . test; do (cd $d && go env GOWORK); done | grep -v '^off$' || true"
-equals = ""
-
-[[check]]
-name   = "test module tests"
-runner = "gotest"
-dir    = "test"
-paths  = ["./..."]
+name = "test module tests pass with GOWORK=off"
+sh   = "cd test && GOWORK=off go test -race -count=1 ./..."
 
 [[check]]
 name = "root and example modules build and vet under Go 1.27 with GOWORK=off"
