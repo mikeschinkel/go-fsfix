@@ -1,0 +1,65 @@
+# Verification suite for E-2492 — exclude Endless commits from release notes.
+# DO NOT EDIT unless you ARE E-2492. See .endless/tasks/CLAUDE.md.
+#
+# Every check sees go-fsfix as CI and a consumer do: without a go.work. The sh
+# checks say GOWORK=off; a gotest check cannot set it, so the first check
+# proves no go.work reaches the test module, which is the same thing.
+schema = 1
+task   = "E-2492"
+
+[[check]]
+name   = "no go.work reaches the root or test module, so the gotest check runs as GOWORK=off"
+sh     = "for d in . test; do (cd $d && go env GOWORK); done | grep -v '^off$' || true"
+equals = ""
+
+[[check]]
+name   = "test module tests"
+runner = "gotest"
+dir    = "test"
+paths  = ["./..."]
+
+[[check]]
+name = "root and example modules build and vet under Go 1.27 with GOWORK=off"
+sh   = "export GOWORK=off; go build ./... && go vet ./... && (cd test && go vet ./...) && (cd examples/basic_usage && go build -o /dev/null .)"
+
+[[check]]
+name = "every module is tidy"
+sh   = "export GOWORK=off; for d in . test examples/basic_usage; do (cd $d && go mod tidy -diff) || exit 1; done"
+
+[[check]]
+name     = "P1: release.yml's commit list excludes .endless/ with a git log pathspec"
+sh       = "grep -n 'git log' .github/workflows/release.yml"
+contains = "-- . ':(exclude).endless' >> $GITHUB_OUTPUT"
+
+[[check]]
+name   = "P1: the pathspec drops commits that touch only .endless/ (none of v0.2.2..main's survivors is .endless-only)"
+sh     = "for c in $(git log --format=%H v0.2.2..HEAD -- . ':(exclude).endless'); do git diff-tree --no-commit-id --name-only -r $c | grep -qv '^\\.endless/' || echo $c; done"
+equals = ""
+
+[[check]]
+name = "P1: the pathspec leaves out Endless commits that plain git log lists"
+sh   = "test $(git log --oneline v0.2.2..HEAD -- . ':(exclude).endless' | wc -l) -lt $(git log --oneline v0.2.2..HEAD | wc -l)"
+
+[[check]]
+name   = "P3: .gitignore lists go.work and go.work.sum"
+sh     = "git check-ignore go.work go.work.sum"
+equals = "go.work\ngo.work.sum"
+
+[[check]]
+name   = "P4: every go.mod says go 1.27.0"
+sh     = "grep -h '^go ' go.mod test/go.mod examples/basic_usage/go.mod"
+equals = "go 1.27.0\ngo 1.27.0\ngo 1.27.0"
+
+[[check]]
+name   = "P4: test.yml and release.yml set up Go 1.27"
+sh     = "grep -h \"GO_VERSION: \" .github/workflows/test.yml .github/workflows/release.yml"
+equals = "  GO_VERSION: '1.27'\n  GO_VERSION: '1.27'"
+
+[[check]]
+name   = "P4: no GOEXPERIMENT remains outside .endless/"
+sh     = "git grep -l GOEXPERIMENT -- . ':(exclude).endless' || true"
+equals = ""
+
+[[check]]
+name = "baseline: golangci-lint v2.15.0 is pinned and lints the root and test modules clean"
+sh   = "export GOWORK=off; grep -q 'golangci-lint@v2.15.0' Makefile && grep -q 'version: v2.15.0' .github/workflows/test.yml && go run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0 run ./... && (cd test && go run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0 run ./...)"

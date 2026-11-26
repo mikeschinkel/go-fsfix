@@ -1,6 +1,6 @@
 .PHONY: help test test-unit test-corpus test-all lint build clean fmt vet tidy examples
 
-LINTER = "github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.6.2"
+LINTER = "github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0"
 
 # Default target
 help:
@@ -17,9 +17,7 @@ help:
 	@echo "  make clean        - Clean build artifacts"
 	@echo "  make ci           - Run all CI checks (fmt, vet, lint, test-all)"
 
-# Go environment (requires jsonv2 experiment)
-GOEXPERIMENT ?= jsonv2
-GO := GOEXPERIMENT=$(GOEXPERIMENT) go
+GO := go
 
 ensure-valid: tidy test lint vet examples
 
