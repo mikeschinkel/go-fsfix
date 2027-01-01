@@ -2,3 +2,4 @@
 - `!IsLocal()` is also true for absolute and empty paths. `filepath.Rel` returns neither on success, so the guard refuses the same paths as before.
 - A scratch copy with the switch and go-dt v0.9.0 passed vet, tests and golangci-lint v2.15.0 in all three modules.
 - `go doc -all` output is identical for v0.2.2 and the scratch copy, so go-fsfix's own exported declarations do not change. They do expose dt.DirPath, dt.Filepath, dt.PathSegments and dt.RelFilepath, whose methods changed in v0.9.0.
+- Mike, 2027-01-01: require go-dt v0.9.1 (E-2849) rather than v0.9.0, and wait for it. v0.9.1 fixes data races in go-dt's home directory and logger and is planned to change no API. The scratch-copy results above are against v0.9.0.
