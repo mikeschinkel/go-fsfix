@@ -75,3 +75,9 @@ statement = "Does not wait for or ship E-2568 or E-2564"
 id = "P13"
 kind = "exclusion"
 statement = "Does not wait for E-2472 or run gomion's workflow generator"
+
+[[item]]
+id = "P14"
+kind = "deliverable"
+statement = "A .github/actionlint.yaml names the ubuntu-26.04 runner, which actionlint v1.7.12 does not know"
+verify = "actionlint reports nothing"
