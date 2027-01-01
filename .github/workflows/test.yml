@@ -1,31 +1,47 @@
 name: Test
 
+# A push or pull request that changes only files CI never reads, such as
+# Endless's own under .endless/, skips CI. The Release workflow's gate skips
+# the same paths when it looks for this workflow's run. It can also be run
+# by hand, for a branch's tip.
 on:
+  workflow_dispatch:
   push:
     branches: [ main, dev ]
+    paths-ignore: [ '.endless/**' ]
   pull_request:
     branches: [ main, dev ]
+    paths-ignore: [ '.endless/**' ]
 
 env:
   GO_VERSION: '1.27'
+  # Build against each go.mod's requires, never a local go.work, so an
+  # unpublished dependency fails here
+  GOWORK: 'off'
 
 jobs:
-  # Fast tests that run on every commit/PR
+  # Every library, executable and test module, each in its own job
   test:
-    name: Unit and Corpus Tests
-    runs-on: ubuntu-latest
+    name: Test (${{ matrix.dir }})
+    runs-on: ubuntu-26.04
+
+    strategy:
+      fail-fast: false
+      matrix:
+        dir: [ '.', 'test' ]
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Go
-        uses: actions/setup-go@v5
+        uses: actions/setup-go@v7
         with:
           go-version: ${{ env.GO_VERSION }}
+          cache: false
 
       - name: Cache Go modules
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: |
             ~/.cache/go-build
@@ -34,72 +50,90 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-go-
 
-      - name: Download dependencies
-        run: go mod download
+      - name: Run tests
+        working-directory: ${{ matrix.dir }}
+        run: go test -v -race ./...
 
-      - name: Run unit tests
-        run: go test -v -race -coverprofile=coverage.txt -covermode=atomic ./...
+  # Examples must keep compiling and working against the modules they show,
+  # so someone trying one does not meet a broken example
+  examples:
+    name: Build and Test Examples
+    runs-on: ubuntu-26.04
 
-      - name: Run fuzz corpus regression tests
-        working-directory: test
-        run: go test -v -run=TestFuzzCorpus
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
 
+      - name: Set up Go
+        uses: actions/setup-go@v7
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache: false
 
-  # Note: For extended fuzzing, use the manual workflow or run locally with:
-  #   cd test && ./infinite-fuzz.sh
+      - name: Build every example module
+        run: |
+          for dir in examples/basic_usage; do
+            echo "Building $dir..."
+            (cd "$dir" && go build ./...)
+          done
 
-  # Build examples to ensure they compile
-  build-examples:
-    name: Build Examples
-    runs-on: ubuntu-latest
+      - name: Test every example module
+        run: |
+          for dir in examples/basic_usage; do
+            echo "Testing $dir..."
+            (cd "$dir" && go test -v -race ./...)
+          done
+
+  # Every go.mod must be tidy as committed; CI checks, it does not tidy for you
+  tidy:
+    name: go.mod Tidy
+    runs-on: ubuntu-26.04
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Set up Go
+        uses: actions/setup-go@v7
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache: false
+
+      - name: Check every module is tidy
+        run: |
+          status=0
+          for dir in . examples/basic_usage test; do
+            echo "Checking $dir..."
+            if ! (cd "$dir" && go mod tidy -diff); then
+              echo "::error file=$dir/go.mod::$dir is not tidy; run 'go mod tidy' there"
+              status=1
+            fi
+          done
+          exit $status
+
+  # Lint and static analysis, in every module
+  lint:
+    name: Lint (${{ matrix.dir }})
+    runs-on: ubuntu-26.04
 
     strategy:
+      fail-fast: false
       matrix:
-        example: [basic_usage]
+        dir: [ '.', 'examples/basic_usage', 'test' ]
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Go
-        uses: actions/setup-go@v5
+        uses: actions/setup-go@v7
         with:
           go-version: ${{ env.GO_VERSION }}
-
-      - name: Cache Go modules
-        uses: actions/cache@v4
-        with:
-          path: |
-            ~/.cache/go-build
-            ~/go/pkg/mod
-          key: ${{ runner.os }}-go-examples-${{ hashFiles('examples/${{ matrix.example }}/go.sum') }}
-          restore-keys: |
-            ${{ runner.os }}-go-examples-
-
-      - name: Build example - ${{ matrix.example }}
-        working-directory: examples/${{ matrix.example }}
-        run: |
-          go mod init example || true
-          go mod edit -replace github.com/mikeschinkel/go-fsfix=../..
-          go mod tidy
-          go build -v .
-
-  # Lint and static analysis
-  lint:
-    name: Lint
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Set up Go
-        uses: actions/setup-go@v5
-        with:
-          go-version: ${{ env.GO_VERSION }}
+          cache: false
 
       - name: golangci-lint
         uses: golangci/golangci-lint-action@v9
         with:
           version: v2.15.0
+          working-directory: ${{ matrix.dir }}
           args: --timeout=5m
