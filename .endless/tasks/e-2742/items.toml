@@ -10,7 +10,7 @@ statement = "RootFixture.RemoveFiles uses !rel.IsLocal() to refuse a directory o
 [[item]]
 id = "P2"
 kind = "deliverable"
-statement = "go.mod, test/go.mod and examples/basic_usage/go.mod require go-dt v0.9.0 and are tidy with GOWORK=off"
+statement = "go.mod, test/go.mod and examples/basic_usage/go.mod require go-dt v0.9.1 and are tidy with GOWORK=off"
 
 [[item]]
 id = "P3"
