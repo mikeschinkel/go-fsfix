@@ -3,14 +3,41 @@
 #   endless task update E-2848 --items-file <copy>
 
 [[item]]
+id = "P8"
+kind = "deliverable"
+statement = "test.yml and release.yml are go-goutil's, adapted only for go-fsfix's module path, its example module, the lint settings and the header"
+verify = "diff against go-goutil's .github/workflows"
+
+[[item]]
+id = "P9"
+kind = "deliverable"
+statement = "The Test workflow runs the tests of the root, test/ and examples/basic_usage modules and checks that each is tidy"
+
+[[item]]
+id = "P10"
+kind = "deliverable"
+statement = "The Test workflow lints all three modules with golangci-lint pinned to v2.15.0"
+
+[[item]]
+id = "P11"
+kind = "deliverable"
+statement = "actionlint reports nothing for both workflow files"
+
+[[item]]
 id = "P1"
 kind = "deliverable"
-statement = "go vet, go test -race and golangci-lint v2.15.0 pass in every module on main with GOWORK=off, with E-2742 and E-2472 landed"
+statement = "go vet, go test -race and golangci-lint v2.15.0 pass in every module with GOWORK=off"
+
+[[item]]
+id = "P12"
+kind = "deliverable"
+statement = "The Test run for the pushed commit and the Release run succeed with no Actions warnings or errors"
+post_land = true
 
 [[item]]
 id = "P2"
 kind = "deliverable"
-statement = "Tag v0.3.0 exists on origin, created by the generated Release workflow from main"
+statement = "Tag v0.3.0 exists on origin, created by the Release workflow from main"
 verify = "git ls-remote --tags origin v0.3.0"
 post_land = true
 
@@ -43,3 +70,8 @@ post_land = true
 id = "P7"
 kind = "exclusion"
 statement = "Does not wait for or ship E-2568 or E-2564"
+
+[[item]]
+id = "P13"
+kind = "exclusion"
+statement = "Does not wait for E-2472 or run gomion's workflow generator"
