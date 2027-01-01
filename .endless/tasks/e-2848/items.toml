@@ -81,3 +81,9 @@ id = "P14"
 kind = "deliverable"
 statement = "A .github/actionlint.yaml names the ubuntu-26.04 runner, which actionlint v1.7.12 does not know"
 verify = "actionlint reports nothing"
+
+[[item]]
+id = "P15"
+kind = "deliverable"
+statement = "The release description covers go-dt's breaking changes since v0.2.5, which go-fsfix v0.2.2 requires, not only v0.9.0's"
+verify = "apidiff of go-dt v0.2.5 against v0.9.1"
