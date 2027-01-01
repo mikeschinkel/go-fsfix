@@ -173,7 +173,7 @@ func (rf *RootFixture) RemoveFiles(t *testing.T) {
 		goto end
 	}
 
-	if dt.EntryPath(rel).HasDotDotPrefix() {
+	if !rel.IsLocal() {
 		// tempDir is outside tmpRoot; refuse to delete.
 		goto end
 	}

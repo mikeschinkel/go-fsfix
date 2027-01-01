@@ -1,0 +1,59 @@
+# Verification suite for E-2742 — switch go-fsfix to IsLocal and go-dt v0.9.1.
+# DO NOT EDIT unless you ARE E-2742. See .endless/tasks/CLAUDE.md.
+#
+# Every check sees go-fsfix as CI and a consumer do: without a go.work. A
+# worktree carries a gitignored go.work, which a gotest check cannot turn off,
+# so the tests run as sh checks with GOWORK=off.
+schema = 1
+task   = "E-2742"
+
+[[check]]
+name = "P3, P4, P6: test module tests pass, RemoveFiles tests included"
+sh   = "cd test && GOWORK=off go test -race -count=1 ./..."
+
+[[check]]
+name     = "P3: the RemoveFiles deletion test runs and passes"
+sh       = "cd test && GOWORK=off go test -count=1 -v -run '^TestRemoveFilesInsideTempDir$' ."
+contains = "--- PASS: TestRemoveFilesInsideTempDir"
+
+[[check]]
+name     = "P4: the RemoveFiles refusal test runs and passes"
+sh       = "cd test && GOWORK=off go test -count=1 -v -run '^TestRemoveFilesOutsideTempDir$' ."
+contains = "--- PASS: TestRemoveFilesOutsideTempDir"
+
+[[check]]
+name     = "P1: RemoveFiles guards with !rel.IsLocal()"
+sh       = "sed -n '/) RemoveFiles(/,/^}/p' root_fixture.go"
+contains = "if !rel.IsLocal() {"
+
+[[check]]
+name   = "P1: no Go file calls HasDotDotPrefix"
+sh     = "git grep -n HasDotDotPrefix -- '*.go' || true"
+equals = ""
+
+[[check]]
+name   = "P2: every module resolves go-dt v0.9.1"
+sh     = "export GOWORK=off; for d in . test examples/basic_usage; do (cd $d && go list -m github.com/mikeschinkel/go-dt) || exit 1; done"
+equals = "github.com/mikeschinkel/go-dt v0.9.1\ngithub.com/mikeschinkel/go-dt v0.9.1\ngithub.com/mikeschinkel/go-dt v0.9.1"
+
+[[check]]
+name = "P2: every module is tidy"
+sh   = "export GOWORK=off; for d in . test examples/basic_usage; do (cd $d && go mod tidy -diff) || exit 1; done"
+
+[[check]]
+name     = "P5: README names go-dt as the only dependency"
+sh       = "sed -n '/^## Dependencies/,/^## License/p' README.md"
+contains = "Only my own domain types package [dt](https://github.com/mikeschinkel/go-dt)."
+
+[[check]]
+name = "P6: every module builds, vets and lints clean"
+sh   = "export GOWORK=off; for d in . test examples/basic_usage; do (cd $d && go vet ./... && go build -o /dev/null ./... && go run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0 run ./... --timeout=5m) || exit 1; done"
+
+[[check]]
+name = "P7: exported declarations match v0.2.2"
+sh   = "export GOWORK=off; d=$(mktemp -d) && mkdir $d/old && git archive v0.2.2 | tar -x -C $d/old && (cd $d/old && go doc -all . > $d/old.txt) && go doc -all . > $d/new.txt && test -s $d/new.txt && diff $d/old.txt $d/new.txt"
+
+[[check]]
+name   = "P8: the branch changes no GitHub workflow"
+sh     = "git diff --name-only $(git merge-base HEAD main) HEAD -- .github"
+equals = ""
