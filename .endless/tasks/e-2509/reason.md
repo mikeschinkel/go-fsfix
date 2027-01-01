@@ -1,0 +1,1 @@
+Mike, 2027-01-01: mark it obsolete. E-2742 and the go-fsfix v0.3.0 release task cover its work.
