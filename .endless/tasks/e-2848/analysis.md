@@ -1,3 +1,4 @@
 - v0.3.0 rather than v0.2.3: go-fsfix's own declarations match v0.2.2, but requiring go-dt v0.9.1 raises a consumer's go-dt past v0.9.0, which breaks its API.
-- Mike chose to land E-2472 first. The workflow it replaces runs only the fuzz corpus test from test/, and its action versions draw Node.js 20 deprecation warnings.
 - E-2568 and E-2564 are unfinished, and gomion's E-2678 is waiting, so this release does not wait for them.
+- Mike, 2027-01-01: do not wait for E-2472, which will take a while to land; copy working workflows from a sibling repo instead. E-2472 later overwrites these files with generated ones.
+- Copied from go-goutil rather than go-dt. go-dt's latest Test and Release runs succeed but report Node.js 20 deprecation warnings and cache restore errors. go-goutil's latest runs (2026-12-04) report none, and it has the same root and test/ modules. go-diffutils shows how example modules are listed.
