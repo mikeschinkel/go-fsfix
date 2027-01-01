@@ -1,0 +1,4 @@
+- Two tasks, chosen by Mike: this todo carries the code, and a release task tags it. It matches go-dt's E-2740 and E-2747. Rejected: one todo that also tags (it would need --no-release, which is false here) and making this task a release (release tasks need no verify suite, so the code change could ship without one).
+- `!IsLocal()` is also true for absolute and empty paths. `filepath.Rel` returns neither on success, so the guard refuses the same paths as before.
+- A scratch copy with the switch and go-dt v0.9.0 passed vet, tests and golangci-lint v2.15.0 in all three modules.
+- `go doc -all` output is identical for v0.2.2 and the scratch copy, so go-fsfix's own exported declarations do not change. They do expose dt.DirPath, dt.Filepath, dt.PathSegments and dt.RelFilepath, whose methods changed in v0.9.0.
