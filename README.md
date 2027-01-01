@@ -233,7 +233,7 @@ defer tf.Cleanup() // Ensure cleanup even if test panics
 
 ## Dependencies
 
-No dependencies beyond the Go Standard library
+Only my own domain types package [dt](https://github.com/mikeschinkel/go-dt).
 
 ## License
 
