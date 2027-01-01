@@ -1,0 +1,133 @@
+{
+  "reportFormat": "CTRF",
+  "specVersion": "0.2.0",
+  "results": {
+    "tool": {
+      "name": "endless"
+    },
+    "summary": {
+      "tests": 14,
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0,
+      "pending": 0,
+      "other": 0,
+      "start": 1798790885152,
+      "stop": 1798790896280
+    },
+    "tests": [
+      {
+        "name": "go.mod is tidy without go.work",
+        "status": "passed",
+        "duration": 0,
+        "labels": {
+          "check": "go.mod is tidy without go.work"
+        }
+      },
+      {
+        "name": "go.mod is tidy without go.work (examples/basic_usage)",
+        "status": "passed",
+        "duration": 0,
+        "labels": {
+          "check": "go.mod is tidy without go.work (examples/basic_usage)"
+        }
+      },
+      {
+        "name": "go.mod is tidy without go.work (test)",
+        "status": "passed",
+        "duration": 0,
+        "labels": {
+          "check": "go.mod is tidy without go.work (test)"
+        }
+      },
+      {
+        "name": "P3, P4, P6: test module tests pass, RemoveFiles tests included",
+        "status": "passed",
+        "duration": 2207,
+        "labels": {
+          "check": "P3, P4, P6: test module tests pass, RemoveFiles tests included"
+        }
+      },
+      {
+        "name": "P3: the RemoveFiles deletion test runs and passes",
+        "status": "passed",
+        "duration": 838,
+        "labels": {
+          "check": "P3: the RemoveFiles deletion test runs and passes"
+        }
+      },
+      {
+        "name": "P4: the RemoveFiles refusal test runs and passes",
+        "status": "passed",
+        "duration": 432,
+        "labels": {
+          "check": "P4: the RemoveFiles refusal test runs and passes"
+        }
+      },
+      {
+        "name": "P1: RemoveFiles guards with !rel.IsLocal()",
+        "status": "passed",
+        "duration": 6,
+        "labels": {
+          "check": "P1: RemoveFiles guards with !rel.IsLocal()"
+        }
+      },
+      {
+        "name": "P1: no Go file calls HasDotDotPrefix",
+        "status": "passed",
+        "duration": 8,
+        "labels": {
+          "check": "P1: no Go file calls HasDotDotPrefix"
+        }
+      },
+      {
+        "name": "P2: every module resolves go-dt v0.9.1",
+        "status": "passed",
+        "duration": 23,
+        "labels": {
+          "check": "P2: every module resolves go-dt v0.9.1"
+        }
+      },
+      {
+        "name": "P2: every module is tidy",
+        "status": "passed",
+        "duration": 87,
+        "labels": {
+          "check": "P2: every module is tidy"
+        }
+      },
+      {
+        "name": "P5: README names go-dt as the only dependency",
+        "status": "passed",
+        "duration": 7,
+        "labels": {
+          "check": "P5: README names go-dt as the only dependency"
+        }
+      },
+      {
+        "name": "P6: every module builds, vets and lints clean",
+        "status": "passed",
+        "duration": 7384,
+        "labels": {
+          "check": "P6: every module builds, vets and lints clean"
+        }
+      },
+      {
+        "name": "P7: exported declarations match v0.2.2",
+        "status": "passed",
+        "duration": 117,
+        "labels": {
+          "check": "P7: exported declarations match v0.2.2"
+        }
+      },
+      {
+        "name": "P8: the branch changes no GitHub workflow",
+        "status": "passed",
+        "duration": 13,
+        "labels": {
+          "check": "P8: the branch changes no GitHub workflow"
+        }
+      }
+    ]
+  }
+}
