@@ -36,7 +36,7 @@ post_land = true
 [[item]]
 id = "P6"
 kind = "deliverable"
-statement = "The GitHub release's description says that upgrading moves a consumer to go-dt v0.9.0 and its breaking changes"
+statement = "The GitHub release's description says that upgrading moves a consumer to go-dt v0.9.1, which includes v0.9.0's breaking changes"
 post_land = true
 
 [[item]]
