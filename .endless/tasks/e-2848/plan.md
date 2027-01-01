@@ -12,4 +12,4 @@ Tags go-fsfix's root module v0.3.0 from main. It ships E-2742 and everything unr
 
 ## Release description (draft)
 
-Requires go-dt v0.9.0 and Go 1.27. go-fsfix's own declarations do not change, but its methods accept and return go-dt types, and go-dt v0.9.0 breaks its public API. Upgrading go-fsfix moves your build to go-dt v0.9.0, so check your own go-dt calls against the go-dt v0.9.0 release notes.
+Requires go-dt v0.9.1 and Go 1.27. go-fsfix's own declarations do not change, but its methods accept and return go-dt types, and go-dt v0.9.0 breaks its public API. Upgrading go-fsfix moves your build to go-dt v0.9.1, so check your own go-dt calls against the go-dt v0.9.0 release notes.
